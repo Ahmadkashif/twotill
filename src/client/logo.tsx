@@ -1,0 +1,3 @@
+/** Two cash drawers side by side, pulled out to different lengths. Same drawing as brand/symbol.svg. */
+export const Mark = () => <><path d="M3 5h16v19a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="var(--claim, #2343d9)" /><path d="M21 5h16v27a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z" fill="var(--cash, #f9b02f)" /><path d="M7.5 22.5h7M25.5 30.5h7" stroke="var(--pull, #fff)" strokeWidth="3" strokeLinecap="round" fill="none" /><path d="M25.5 30.5h7" stroke="#101b4a" strokeWidth="3" strokeLinecap="round" fill="none" /></>;
+export const Logo = () => <span className="lockup"><svg viewBox="0 0 40 40" aria-hidden="true"><Mark /></svg><span>Twotill</span></span>;
