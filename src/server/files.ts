@@ -66,4 +66,11 @@ export function deleteFile(workspaceId: string, id: string) {
   return row;
 }
 
+/** Whether a record holds this file, in a column of its own or inside saved JSON. */
+export function fileInUse(workspaceId: string, id: string): boolean {
+  const columns = db().prepare(`select m.name as t, c.name as c from sqlite_master m join pragma_table_info(m.name) c
+    where m.type = 'table' and m.name not in ('file', 'audit', 'share') and exists (select 1 from pragma_table_info(m.name) w where w.name = 'workspace_id') and c.name <> 'workspace_id'`).all() as { t: string; c: string }[];
+  return columns.some(({ t, c }) => db().prepare(`select 1 from "${t}" where workspace_id = ? and instr("${c}", ?) > 0 limit 1`).get(workspaceId, id) !== undefined);
+}
+
 export const removeWorkspaceFiles = (workspaceId: string) => rmSync(folder(workspaceId), { recursive: true, force: true });
