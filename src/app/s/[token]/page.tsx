@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { Do } from "@/client/account-forms";
+import { quiet } from "@/client/quiet";
 import { sayDay } from "@/engine/days";
 import { dollars } from "@/engine/money";
 import { getLine } from "@/product/book";
@@ -7,7 +7,7 @@ import type { FillRow } from "@/product/model";
 import { pageShare } from "@/server/page";
 import { scoped } from "@/server/scoped";
 
-export const metadata: Metadata = { title: "Two prices", robots: "noindex" };
+export const metadata = quiet("Two prices");
 /** What a patient sees: two prices and what they mean. No drug, no cost, nothing about the store's side. */
 export default async function Page({ params }: PageProps<"/s/[token]">) {
   const { token } = await params, { row, workspaceId, workspaceName } = await pageShare<FillRow>("fill", token), l = getLine({ id: workspaceId, data: scoped(workspaceId) }, row.id), t = l.tills;
