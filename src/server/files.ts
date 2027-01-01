@@ -53,10 +53,13 @@ export function getFile(workspaceId: string, id: string): FileRow & { path: stri
 export const listFiles = (workspaceId: string) =>
   db().prepare("select * from file where workspace_id = ? order by created_at desc").all(workspaceId) as FileRow[];
 
+/** Node reads small files into one shared block of memory. A library that opens `.buffer` would see the whole block, so give each file its own. */
+const own = (b: Buffer) => (b.buffer.byteLength === b.length ? b : Buffer.from(new Uint8Array(b).buffer));
+
 export function readFile(workspaceId: string, id: string) {
   const row = getFile(workspaceId, id);
   if (!existsSync(row.path)) throw notFound("That file");
-  return { ...row, data: readFileSync(row.path) };
+  return { ...row, data: own(readFileSync(row.path)) };
 }
 
 export function deleteFile(workspaceId: string, id: string) {
