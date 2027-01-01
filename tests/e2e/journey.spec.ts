@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { checkPage, lastMail, linkIn, newEmail, openMenu, password, signIn, signUp } from "./helpers";
+import { checkPage, lastMail, linkIn, newEmail, openMenu, password, quietLink, signIn, signUp } from "./helpers";
 
 // Each run has its own address, so the sign-up limit does not stop the tests.
 test.beforeEach(async ({ context }, info) => {
@@ -124,7 +124,7 @@ test("a pharmacist sets a price, brings in a day, decides, prints and appeals", 
 
   // The patient, who has no account, sees two prices and asks for each.
   const fillUrl = page.url(); await page.getByRole("button", { name: "Make a link" }).click(); const url = await page.locator("[data-part=share] code").innerText();
-  const other = await browser.newContext({ viewport: { width: 360, height: 740 } }), theirs = await other.newPage(); await theirs.goto(url);
+  const other = await browser.newContext({ viewport: { width: 360, height: 740 } }), theirs = await other.newPage(); await theirs.goto(url); await quietLink(other.request, url);
   await expect(theirs.getByRole("heading", { name: "Your prescription ending in 5001" })).toBeVisible(); const text = await theirs.locator("main").innerText(); expect(text).toContain("$20.00"); expect(text).toContain("$11.50"); expect(text).not.toMatch(/Atorvastatin|\$3\.60|16\.40|7\.90|Tallgrass/); await checkPage(theirs);
   await theirs.getByRole("button", { name: "Ask for this price" }).first().click(); await expect(theirs.getByText("You asked for the insurance price.")).toBeVisible();
   await theirs.getByRole("button", { name: "Ask for this price" }).last().click(); await expect(theirs.getByText("You asked for the price without insurance.")).toBeVisible();
