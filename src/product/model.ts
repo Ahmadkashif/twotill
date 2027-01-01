@@ -7,7 +7,7 @@ import type { Caution, PlanKind, Why } from "../engine/tills.ts";
 export type StoreRow = { id: string; steps: string; least: number; round: number; max_age: number; same: number; zone: string };
 export type PlanRow = { id: string; name: string; kind: PlanKind | null };
 export type CostRow = { id: string; ndc: string; drug: string; unit: number; as_of: string; source: "own" | "nadac" };
-export type FillRow = { id: string; workspace_id: string; plan_id: string; rx: string; filled: string; ndc: string; drug: string; qty: number; copay: number | null; plan_pays: number | null; cost: number | null; usual: number | null; controlled: number; asked: "" | Till; asked_at: string };
+export type FillRow = { id: string; workspace_id: string; plan_id: string; rx: string; filled: string; ndc: string; drug: string; qty: number; copay: number | null; plan_pays: number | null; cost: number | null; usual: number | null; controlled: number; asked: "" | Till; asked_at: string; /** The first decision, set by the database. It stays when the decision is taken back. */ decided_at: string | null };
 export type Till = "cash" | "insurance";
 export type ChoiceRow = { id: string; fill_id: string; picked: Till; decided_by: string; decided_on: string; told: string; copay: number; plan_pays: number; cost: number; later: number; claim_keeps: number; cash_price: number; cash_keeps: number };
 

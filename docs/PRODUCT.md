@@ -49,7 +49,7 @@ Independent stores that set their own cash prices. Cash price tools set the pric
 8. Cash below the store's own cost is marked as a loss.
 9. Each comparison says what cash gives up: it may not count toward a deductible, and the plan's own safety check across pharmacies doesn't run.
 10. Pasted claims, costs and remittances come in with a screen to correct bad lines. A column that looks like a patient's name is refused.
-11. A decision needs a named person, and keeps the amounts it was made with when costs change later.
+11. A decision needs a named person, and keeps the amounts it was made with when costs change later. Once a decision was written on a fill, only an owner can delete the fill, and the history keeps the decision.
 12. The patient's sheet has the same amounts as the screen, and nothing of the store's cost or margin.
 13. One workspace can never see another's data.
 

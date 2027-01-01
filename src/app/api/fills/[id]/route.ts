@@ -1,4 +1,4 @@
-import { changeFill } from "@/product/book";
+import { changeFill, removeFill } from "@/product/book";
 import { type FillRow, FillChange } from "@/product/model";
 import { api } from "@/server/api";
 import { db } from "@/server/db";
@@ -9,6 +9,9 @@ export const PATCH = api(async ({ ws, params, body }) => {
   return { fill };
 });
 export const DELETE = api(({ ws, params }) => {
-  const old = ws.data.remove<FillRow>("fill", params.id!, "That fill");
-  ws.record("fill.deleted", `${old.rx}, ${old.drug}`, old);
+  db().transaction(() => {
+    const { fill, choice } = removeFill(ws, params.id!);
+    if (choice) ws.record("choice.deleted", `${fill.rx}, ${choice.picked}, decided by ${choice.decided_by}`, choice);
+    ws.record("fill.deleted", `${fill.rx}, ${fill.drug}`, fill);
+  })();
 });
