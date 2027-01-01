@@ -6,7 +6,7 @@ import { DecideForm, FillForm } from "@/client/forms";
 import { inWords, Tills } from "@/client/tills";
 import { sayDay, today } from "@/engine/days";
 import { dollars } from "@/engine/money";
-import { getLine, getPlans, getSettings } from "@/product/book";
+import { fillRemoval, getLine, getPlans, getSettings } from "@/product/book";
 import { type FillRow, kinds, says, whys } from "@/product/model";
 import { pageWorkspace } from "@/server/page";
 import { getShare } from "@/server/share";
@@ -17,7 +17,7 @@ const hyphens = (n: string) => `${n.slice(0, 5)}-${n.slice(5, 9)}-${n.slice(9)}`
 export default async function Page({ params }: PageProps<"/app/fills/[id]">) {
   const ws = await pageWorkspace(), { id } = await params;
   if (!ws.data.find<FillRow>("fill", id)) notFound();
-  const { fill, plan, priced, fee, tills: t, choice, due } = getLine(ws, id), set = getSettings(ws), words = t.no === null ? inWords(t) : null;
+  const { fill, plan, priced, fee, tills: t, choice, due } = getLine(ws, id), set = getSettings(ws), words = t.no === null ? inWords(t) : null, del = fillRemoval(ws, fill, choice);
   const cost = priced.from === "fill" ? "The drug cost came with this fill." : priced.from === "own" ? `The drug cost is from your list of ${sayDay(priced.asOf!)}.` : priced.from === "nadac" ? `The drug cost is the public average (NADAC) of ${sayDay(priced.asOf!)}, not your own.` : "";
   const back = fee.from === "plan" ? `${plan.name} took back ${(fee.rate * 100).toFixed(1)}% of what it said it would pay, over ${fee.lines.toLocaleString("en-US")} remittance lines. Eight in ten lines were between ${(fee.low * 100).toFixed(1)}% and ${(fee.high * 100).toFixed(1)}%. This is an estimate.` : fee.from === "store" ? `The later fee is ${(fee.rate * 100).toFixed(1)}%, the average of all your plans.` : "";
   return (
@@ -43,7 +43,7 @@ export default async function Page({ params }: PageProps<"/app/fills/[id]">) {
       </> : <div className="none"><h2>{whys[t.no][0]}</h2><p>{whys[t.no][1]}</p>{t.no === "noKind" && <p><Link className="button" href="/app/plans">Mark {plan.name}</Link></p>}{["noCost", "oldCost"].includes(t.no) && <p><Link className="button" href="/app/costs">Go to costs</Link></p>}</div>}
       <details className="numbers" open={["noCopay", "noPlanPays", "noCost", "oldCost"].includes(t.no ?? "")}><summary>Change the numbers</summary>
         {choice ? <p>A decision is written on this fill with these numbers. Take it back first.</p> : <FillForm key={fill.id} fill={{ ...fill, ndc: hyphens(fill.ndc) }} plan={plan.name} plans={getPlans(ws).map((p) => p.name)} day={today(set.zone)} />}
-        <Do path={`/api/fills/${fill.id}`} method="DELETE" confirm={`Delete prescription ${fill.rx} of this day?`} then="/app">Delete this fill</Do></details>
+        {del.blocked ? <p>{del.blocked}</p> : <Do path={`/api/fills/${fill.id}`} method="DELETE" confirm={del.ask} then="/app">Delete this fill</Do>}</details>
     </>
   );
 }

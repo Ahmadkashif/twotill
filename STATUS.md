@@ -14,7 +14,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 8 | Cash below cost is marked as a loss | `tests/unit/engine.test.ts`, "marks a loss on either side" |
 | 9 | What cash gives up is said | `tests/unit/engine.test.ts`, "each kind of plan carries its own cautions"; the pharmacist's journey |
 | 10 | Pasted rows with a screen for bad lines, and no names | `tests/unit/paste.test.ts`; the pharmacist's journey corrects a line |
-| 11 | A decision needs a person and keeps its amounts | `tests/api/book.test.ts`, "a decision keeps its amounts when the cost changes" |
+| 11 | A decision needs a person and keeps its amounts | `tests/api/book.test.ts`, "a decision keeps its amounts when the cost changes"; `tests/api/decided.test.ts` for deleting |
 | 12 | The patient's sheet has the same amounts, and not the store's cost | `tests/api/book.test.ts`, "the whole way", which reads the PDF; `docs/screenshots/two-prices.pdf` |
 | 13 | One workspace never sees another's data | `tests/api/isolation.test.ts`, every route |
 
@@ -28,7 +28,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 - It doesn't know how far a patient is from the deductible.
 - Names are refused by the column's title. A name typed into a note, or under another title, is not caught.
 - A plan is known as Medicaid by its name or by a person's mark. Someone can mark it wrongly.
-- The Docker image and compose file were written but have not been run.
+- The Docker image was built and opened on one computer (January 1, 2027). It has not run on a hosted server.
 
 ## Before launch, for the owner
 

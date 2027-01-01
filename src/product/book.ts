@@ -98,6 +98,20 @@ export function changeFill(ws: Shop, id: string, g: Partial<NewFill>): FillRow {
   if (same && same.id !== id) throw new Oops(409, `Prescription ${same.rx} is already here for that day.`);
   return ws.data.update<FillRow>("fill", id, { ...rest, ...(planPays !== undefined ? { plan_pays: planPays } : {}), ...(plan ? { plan_id: planNamed(ws, plan) } : {}), asked: "", asked_at: "" });
 }
+/** Why this person can't delete a fill, or the question to ask first. Once a decision was written on it, only an owner can, also after it was taken back. */
+export function fillRemoval(ws: Shop & { role: string }, fill: FillRow, choice: ChoiceRow | null): { blocked: string | null; ask: string } {
+  const owners = (db().prepare("select u.name from member m join user u on u.id = m.userId where m.organizationId = ? and m.role = 'owner' order by m.createdAt").all(ws.id) as { name: string }[]).map((o) => o.name);
+  return {
+    blocked: fill.decided_at && ws.role !== "owner" ? `A decision was written on this fill, so it is kept. Only an owner can delete it.${owners.length ? ` Ask ${owners.length > 3 ? `${owners.slice(0, 3).join(", ")} or another owner` : owners.join(" or ")}.` : ""}` : null,
+    ask: `Delete prescription ${fill.rx} of this day?${choice ? " The decision on it goes too. The history keeps what was decided." : ""}`,
+  };
+}
+export function removeFill(ws: Shop & { role: string }, id: string): { fill: FillRow; choice: ChoiceRow | null } {
+  const fill = ws.data.get<FillRow>("fill", id, "That fill"), choice = ws.data.list<ChoiceRow>("choice", { where: { fill_id: id }, limit: 1 })[0] ?? null, { blocked } = fillRemoval(ws, fill, choice);
+  if (blocked) throw new Oops(403, blocked, "owner_only");
+  ws.data.remove("fill", id);
+  return { fill, choice };
+}
 /** Writes down what a person decided, with the amounts as they stand now. */
 export function choose(ws: Shop, id: string, g: { picked: Till; by: string; told: string }): ChoiceRow {
   const l = getLine(ws, id), t = l.tills;

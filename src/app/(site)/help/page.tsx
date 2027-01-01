@@ -23,6 +23,7 @@ const parts: [string, string, [string, string][]][] = [
     ["What does the patient see?", "Two prices, the last four digits of the prescription number, and what paying without insurance may cost them. The printed sheet has the drug on it. The link doesn't. Neither shows your cost."],
     ["What happens when a patient picks a price?", "The fill shows what they asked for. Nothing is billed or changed. You still write down the decision and fill it in your own system."],
     ["Can I change a decision?", "Yes. Take it back, or save a new one. The history keeps who did it and when."],
+    ["Who can delete a fill?", "Anyone in the workspace, as long as no decision was ever written on it. After that only an owner can, also when the decision was taken back. The history keeps what was decided."],
     ["Can we tell a patient that cash is less?", "Federal law since 2018 says that plans can't forbid it. Your state may say more. This isn't legal advice."]]],
 ];
 export default function Page() {

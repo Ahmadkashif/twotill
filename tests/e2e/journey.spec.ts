@@ -150,6 +150,10 @@ test("a pharmacist sets a price, brings in a day, decides, prints and appeals", 
   const csv = page.waitForEvent("download"); await page.getByRole("link", { name: "Sheet for an appeal for Tallgrass" }).click(); const sheet = readFileSync(await (await csv).path(), "utf8"); expect(sheet).toContain("5005"); expect(sheet).toContain("5.00"); expect(sheet).not.toContain("5001");
   await page.goto("/app/history"); for (const t of ["saved the price rule", "asked for a price", "took back a decision", "brought in remittances"]) await expect(page.getByText(t).first()).toBeVisible();
   await see("5002"); await page.getByText("Change the numbers").click(); await page.getByRole("button", { name: "Delete this fill" }).click(); await page.getByRole("button", { name: "Yes, delete this fill" }).click(); await page.waitForURL("**/app"); await expect(page.getByText("Cash is less for the patient on 3 of 5 fills.")).toBeVisible();
+
+  // A fill with a decision: the question says what goes, and the history keeps it.
+  await see("5001"); await page.getByText("Change the numbers").click(); await page.getByRole("button", { name: "Delete this fill" }).click(); await expect(page.getByText("The decision on it goes too. The history keeps what was decided.")).toBeVisible(); await checkPage(page);
+  await page.getByRole("button", { name: "Yes, delete this fill" }).click(); await page.waitForURL("**/app"); await page.goto("/app/history"); await expect(page.getByText("deleted a decision with its fill: 5001, cash, decided by Dana Whitlock")).toBeVisible();
 });
 
 test("the public price file is read on the user's own computer", async ({ page }) => {
