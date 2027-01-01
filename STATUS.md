@@ -1,6 +1,6 @@
 # Status
 
-Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with its proof.
+Version 0.1, 2027-01-01. Each acceptance criterion in `docs/PRODUCT.md`, with its proof.
 
 | # | What must be true | Proof |
 |---|---|---|
@@ -17,6 +17,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 11 | A decision needs a person and keeps its amounts | `tests/api/book.test.ts`, "a decision keeps its amounts when the cost changes"; `tests/api/decided.test.ts` for deleting |
 | 12 | The patient's sheet has the same amounts, and not the store's cost | `tests/api/book.test.ts`, "the whole way", which reads the PDF; `docs/screenshots/two-prices.pdf` |
 | 13 | One workspace never sees another's data | `tests/api/isolation.test.ts`, every route |
+| | Days go by the store's own clock, also in the evening | `tests/api/zone.test.ts` |
 
 ## Limits
 
@@ -28,6 +29,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 - It doesn't know how far a patient is from the deductible.
 - Names are refused by the column's title. A name typed into a note, or under another title, is not caught.
 - A plan is known as Medicaid by its name or by a person's mark. Someone can mark it wrongly.
+- A new store starts in the time zone of the browser that made it, if that zone has the same clock as one on our list. Otherwise it is Eastern until someone saves another with the price rule.
 - The Docker image was built and opened on one computer (January 1, 2027). It has not run on a hosted server.
 
 ## Before launch, for the owner
@@ -43,4 +45,4 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 
 ## Changed in the shared kit
 
-`src/server` and `scripts` are unchanged. The kit's tests point at fills and plans, as its guide asks. `tsconfig.json` asks for ES2024, for `Map.groupBy`. In `tests/e2e/helpers.ts`, `signIn` accepts any address under `/app`. `next.config.ts` sends each page title with the page (`htmlLimitedBots`).
+`scripts` is unchanged. In `src/server`, only `zone.ts` is ours: the store already had a time zone, saved with its price rule, so there is no second setting. `migrations/0102_first_zone.sql` keeps the zone of the browser that made the workspace. The kit's tests point at fills and plans, as its guide asks. `tsconfig.json` asks for ES2024, for `Map.groupBy`. In `tests/e2e/helpers.ts`, `signIn` accepts any address under `/app`. `next.config.ts` sends each page title with the page (`htmlLimitedBots`).

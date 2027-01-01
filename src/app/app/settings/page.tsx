@@ -6,6 +6,7 @@ import { env } from "@/server/env";
 import { pageWorkspace } from "@/server/page";
 import { standing, usage } from "@/server/plans";
 import { workspacesOf } from "@/server/workspace";
+import { dayOf } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Workspace" };
 
@@ -45,7 +46,7 @@ export default async function Page() {
 
       <section aria-labelledby="plan">
         <h2 id="plan">Plan</h2>
-        <p>{s.plan.name}{s.state === "trial" && s.billing && ` until ${s.trialEndsAt.slice(0, 10)}`}{s.state === "ended" && ", ended"}</p>
+        <p>{s.plan.name}{s.state === "trial" && s.billing && ` until ${dayOf(ws, s.trialEndsAt)}`}{s.state === "ended" && ", ended"}</p>
         <ul>{usage(ws.id).map((u) => <li key={u.name}>{u.name === "storageMb" ? "Files, MB" : u.name === "fills" ? "Fills kept" : "People"}: {Math.ceil(u.used).toLocaleString("en-US")} of {u.max.toLocaleString("en-US")}</li>)}</ul>
         {!s.billing && <p>Payments are not switched on yet. The free trial goes on until they are.</p>}
         {owner && s.billing && (s.state === "paid"
