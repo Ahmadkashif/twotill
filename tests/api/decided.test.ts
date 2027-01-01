@@ -55,7 +55,7 @@ test("fills decided on before this version get the mark, also when the decision 
   const dir = mkdtempSync(path(tmpdir(), "decided-")), file = path(dir, "a.db");
   try {
     db().prepare("vacuum into ?").run(file); const d = new Database(file);
-    d.exec("drop trigger fill_decided; drop trigger fill_stays_decided; alter table fill drop column decided_at"); d.prepare("delete from migrations where name >= '0101'").run();
+    d.exec("drop trigger fill_decided; drop trigger fill_stays_decided; alter table fill drop column decided_at"); d.prepare("delete from migrations where name = '0101_decided.sql'").run();
     migrate(d); const mark = (x: string) => (d.prepare("select decided_at from fill where id = ?").get(x) as { decided_at: string | null }).decided_at;
     expect(mark(id)).toBe((d.prepare("select created_at from choice where fill_id = ?").get(id) as { created_at: string }).created_at); expect(mark(back)).toBeTruthy(); expect(mark(never)).toBeNull(); d.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }

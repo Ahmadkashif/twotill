@@ -5,6 +5,7 @@ import { type Fill, type PlanKind, shortBy, type Tills, tills } from "../engine/
 import { db } from "../server/db.ts";
 import { Oops } from "../server/errors.ts";
 import type { Scoped } from "../server/scoped.ts";
+import { zoneOf } from "../server/zone.ts";
 import { type ChoiceRow, type CostRow, type FillRow, type PlanRow, type Settings, start, type StoreRow, type Till } from "./model.ts";
 
 /** The part of a workspace these functions need, so that a patient's link can use them too. */
@@ -12,7 +13,7 @@ export type Shop = { id: string; data: Scoped };
 
 export function getSettings(ws: Shop): Settings {
   const s = ws.data.list<StoreRow>("store", { limit: 1 })[0];
-  return s ? { steps: JSON.parse(s.steps) as Step[], least: s.least, round: s.round as Settings["round"], maxAge: s.max_age, same: s.same, zone: s.zone } : (start as Settings);
+  return s ? { steps: JSON.parse(s.steps) as Step[], least: s.least, round: s.round as Settings["round"], maxAge: s.max_age, same: s.same, zone: s.zone } : { ...(start as Settings), zone: zoneOf(ws) };
 }
 /** False until somebody has looked at the price rule and saved it. */
 export const ruleSet = (ws: Shop) => ws.data.count("store") > 0;
